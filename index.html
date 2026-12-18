@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Telegram Stats — статистика чата по JSON-экспорту Telegram</title>
+  <meta name="description" content="Загрузите JSON-экспорт чата Telegram и получите подробную статистику: активность по дням и часам, участники, слова, эмодзи, реакции, рекорды. Всё считается локально в браузере.">
+  <meta name="theme-color" content="#f7f4ee">
+  <meta property="og:title" content="Telegram Stats — статистика Telegram-чата">
+  <meta property="og:description" content="Подробная статистика по экспорту чата Telegram. Приватно: файл не покидает ваш компьютер.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script>
+    (function () {
+      var t = localStorage.getItem('tgs-theme');
+      if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = t;
+    })();
+  </script>
+  <script type="module" src="assets/js/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./" id="brand-link" aria-label="Telegram Stats — на главную">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="currentColor"/><path d="M8 22V15M13 22V10M18 22v-9M23 22V7" stroke="var(--brand-ink)" stroke-width="3" stroke-linecap="round"/></svg>
+        <span>Telegram&nbsp;Stats</span>
+      </a>
+      <div class="topbar-actions">
+        <a class="icon-btn" id="github-link" href="https://github.com/deltorium/telegram-stats" target="_blank" rel="noopener" aria-label="Исходный код на GitHub" title="Исходный код на GitHub">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.3-1.69-1.3-1.69-1.04-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.4-5.27 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+        </a>
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Переключить тему" title="Переключить тему">
+          <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8 6 18M18 6l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============ LANDING ============ -->
+    <section id="landing" class="landing">
+      <div class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">Статистика по экспорту Telegram</p>
+          <h1>Всё о вашем чате — в&nbsp;одном отчёте</h1>
+          <p class="lead">Загрузите <code>result.json</code> из экспорта Telegram Desktop и узнайте, кто пишет больше всех, когда чат оживает, какие слова, эмодзи и реакции популярнее всего. Файл обрабатывается прямо в браузере и никуда не отправляется.</p>
+
+          <label id="dropzone" class="dropzone" for="file-input">
+            <input id="file-input" type="file" accept=".json,application/json" hidden>
+            <span class="dz-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 15V4m0 0-4 4m4-4 4 4M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <span class="dz-text">
+              <b>Перетащите result.json сюда</b>
+              <span>или нажмите, чтобы выбрать файл</span>
+            </span>
+          </label>
+          <div class="hero-actions">
+            <button id="demo-btn" class="btn btn-ghost" type="button">Посмотреть на демо-данных</button>
+            <span class="privacy-note">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 8.3 7 9.5 4-1.2 7-5 7-9.5V6l-7-3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Без серверов и загрузки в сеть
+            </span>
+          </div>
+          <div id="error-box" class="error-box" role="alert" hidden></div>
+        </div>
+
+        <div class="hero-visual" aria-hidden="true">
+          <div class="preview-card">
+            <div class="pv-head"><span class="pv-dot"></span><span>Друзья 🍕</span><span class="pv-muted">2 года истории</span></div>
+            <div class="pv-kpis">
+              <div><b>27 078</b><span>сообщений</span></div>
+              <div><b>21:00</b><span>пик активности</span></div>
+              <div><b>😂</b><span>топ-эмодзи</span></div>
+            </div>
+            <svg class="pv-spark" viewBox="0 0 300 80" preserveAspectRatio="none">
+              <path d="M0,62 C20,58 30,40 50,44 S80,60 100,48 130,20 150,28 180,52 200,40 230,14 250,22 280,36 300,18 L300,80 L0,80Z" class="pv-area"/>
+              <path d="M0,62 C20,58 30,40 50,44 S80,60 100,48 130,20 150,28 180,52 200,40 230,14 250,22 280,36 300,18" class="pv-line"/>
+            </svg>
+            <div class="pv-grid" id="pv-grid"></div>
+          </div>
+          <div class="preview-chip pc-1"><span>🦉</span> Сова чата — Дима</div>
+          <div class="preview-chip pc-2"><span>⚡</span> Отвечает за 48 с</div>
+        </div>
+      </div>
+
+      <div class="howto">
+        <h2>Как получить файл экспорта</h2>
+        <ol class="steps">
+          <li>
+            <span class="step-n">1</span>
+            <div><b>Откройте чат в Telegram Desktop</b><p>Нажмите «⋮» в правом верхнем углу и выберите «Экспорт истории чата». Для всего аккаунта: Настройки → Продвинутые настройки → Экспорт данных.</p></div>
+          </li>
+          <li>
+            <span class="step-n">2</span>
+            <div><b>Выберите формат JSON</b><p>Снимите галочки с фото, видео и файлов — для статистики они не нужны, а экспорт будет быстрее. Формат — «Машиночитаемый JSON».</p></div>
+          </li>
+          <li>
+            <span class="step-n">3</span>
+            <div><b>Загрузите result.json</b><p>Перетащите файл в окно выше. Поддерживаются личные чаты, группы, каналы и полный экспорт аккаунта.</p></div>
+          </li>
+        </ol>
+      </div>
+
+      <div class="features">
+        <div class="feature"><b>Активность</b><p>Графики по дням, неделям и месяцам, календарь, тепловая карта часов и дней недели.</p></div>
+        <div class="feature"><b>Участники</b><p>Кто пишет больше, кто начинает разговоры, кто быстрее отвечает и кому чаще отвечают.</p></div>
+        <div class="feature"><b>Контент</b><p>Облако слов, поиск слова во времени, эмодзи, стикеры, реакции, ссылки и типы сообщений.</p></div>
+        <div class="feature"><b>Рекорды</b><p>Самые жаркие дни, самые длинные серии и затишья, монологи и самые популярные сообщения.</p></div>
+      </div>
+    </section>
+
+    <!-- ============ REPORT ============ -->
+    <section id="report" class="report" hidden>
+      <div class="report-head">
+        <div class="rh-copy">
+          <p class="eyebrow" id="chat-type">Чат</p>
+          <h1 id="chat-name">—</h1>
+          <p class="rh-range" id="chat-range"></p>
+        </div>
+        <div class="rh-actions">
+          <button id="new-file-btn" class="btn btn-ghost" type="button">Открыть другой файл</button>
+          <button id="print-btn" class="btn btn-ghost" type="button">Сохранить PDF</button>
+        </div>
+      </div>
+
+      <div class="filters card" id="filters">
+        <div class="f-group">
+          <label class="f-field" for="f-from"><span>С</span><input type="date" id="f-from"></label>
+          <label class="f-field" for="f-to"><span>По</span><input type="date" id="f-to"></label>
+        </div>
+        <div class="seg" id="f-presets" role="group" aria-label="Период">
+          <button type="button" data-days="all" class="is-active">Всё время</button>
+          <button type="button" data-days="365">Год</button>
+          <button type="button" data-days="90">90 дней</button>
+          <button type="button" data-days="30">30 дней</button>
+        </div>
+        <label class="f-field f-user" for="f-user"><span>Участник</span><select id="f-user"></select></label>
+        <button id="f-reset" class="btn btn-text" type="button">Сбросить</button>
+      </div>
+
+      <nav class="section-nav" id="section-nav" aria-label="Разделы отчёта">
+        <div class="sn-links">
+          <a href="#sec-overview">Обзор</a>
+          <a href="#sec-activity">Активность</a>
+          <a href="#sec-time">Время</a>
+          <a href="#sec-people">Участники</a>
+          <a href="#sec-content">Контент</a>
+          <a href="#sec-words">Слова</a>
+          <a href="#sec-emoji">Эмодзи и реакции</a>
+          <a href="#sec-interactions">Взаимодействия</a>
+          <a href="#sec-records">Рекорды</a>
+        </div>
+        <span class="sn-filter" id="filter-summary"></span>
+      </nav>
+
+      <div id="empty-state" class="empty-state card" hidden>
+        <b>За выбранный период сообщений нет</b>
+        <p>Попробуйте расширить диапазон дат или выбрать другого участника.</p>
+      </div>
+
+      <div id="report-body">
+        <!-- Overview -->
+        <section class="block" id="sec-overview">
+          <div class="kpis" id="kpis-main"></div>
+          <div class="card ledger-card"><dl class="ledger" id="ledger"></dl></div>
+        </section>
+
+        <!-- Activity -->
+        <section class="block" id="sec-activity">
+          <h2 class="block-title">Активность</h2>
+          <article class="card">
+            <header class="card-head">
+              <div><h3>Сообщения во времени</h3><p>Наведите на график, чтобы увидеть детали</p></div>
+              <div class="card-tools">
+                <div class="seg" id="gran-seg" role="group" aria-label="Шаг">
+                  <button type="button" data-gran="day">Дни</button>
+                  <button type="button" data-gran="week">Недели</button>
+                  <button type="button" data-gran="month">Месяцы</button>
+                </div>
+                <div class="seg" id="mode-seg" role="group" aria-label="Режим">
+                  <button type="button" data-mode="users" class="is-active">По участникам</button>
+                  <button type="button" data-mode="total">Всего</button>
+                </div>
+              </div>
+            </header>
+            <div id="chart-timeline" class="chart"></div>
+            <div id="timeline-legend" class="chart-legend"></div>
+          </article>
+          <article class="card">
+            <header class="card-head"><div><h3>Календарь активности</h3><p>Каждая клетка — один день</p></div></header>
+            <div id="chart-calendar"></div>
+          </article>
+          <div class="grid-2">
+            <article class="card">
+              <header class="card-head"><div><h3>По годам</h3><p>Сколько сообщений за каждый год</p></div></header>
+              <div id="chart-years"></div>
+            </article>
+            <article class="card">
+              <header class="card-head"><div><h3>Сезонность</h3><p>Сумма сообщений по месяцам года</p></div></header>
+              <div id="chart-moy"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- Time -->
+        <section class="block" id="sec-time">
+          <h2 class="block-title">Время суток и дни недели</h2>
+          <article class="card">
+            <header class="card-head"><div><h3>Когда чат живёт</h3><p>Тепловая карта: день недели × час</p></div></header>
+            <div id="chart-heatmap"></div>
+            <div class="insights" id="time-insights"></div>
+          </article>
+          <div class="grid-2">
+            <article class="card">
+              <header class="card-head"><div><h3>По часам</h3><p>Распределение сообщений в течение суток</p></div></header>
+              <div id="chart-hours"></div>
+            </article>
+            <article class="card">
+              <header class="card-head"><div><h3>По дням недели</h3><p>Какой день самый разговорчивый</p></div></header>
+              <div id="chart-weekdays"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- People -->
+        <section class="block" id="sec-people">
+          <h2 class="block-title">Участники</h2>
+          <article class="card">
+            <header class="card-head"><div><h3>Сводная таблица</h3><p>Нажмите на заголовок для сортировки, на строку — чтобы отфильтровать отчёт по участнику</p></div></header>
+            <div class="table-wrap" id="people-table"></div>
+            <button id="people-more" class="btn btn-text more-btn" type="button" hidden></button>
+          </article>
+          <div class="grid-3">
+            <article class="card">
+              <header class="card-head"><div><h3>Доля сообщений</h3></div></header>
+              <div id="chart-share"></div>
+            </article>
+            <article class="card">
+              <header class="card-head"><div><h3>Кто начинает разговор</h3><p>Первое сообщение после паузы от 6 часов</p></div></header>
+              <div id="chart-starters"></div>
+            </article>
+            <article class="card">
+              <header class="card-head"><div><h3>Скорость ответа</h3><p>Медианное время до ответа другому участнику</p></div></header>
+              <div id="chart-response"></div>
+            </article>
+          </div>
+          <article class="card">
+            <header class="card-head"><div><h3>Номинации</h3><p>Для честности учитываются участники с заметной долей сообщений</p></div></header>
+            <div class="awards" id="awards"></div>
+          </article>
+        </section>
+
+        <!-- Content -->
+        <section class="block" id="sec-content">
+          <h2 class="block-title">Контент</h2>
+          <div class="grid-2">
+            <article class="card">
+              <header class="card-head"><div><h3>Типы сообщений</h3></div></header>
+              <div id="chart-kinds"></div>
+            </article>
+            <article class="card">
+              <header class="card-head"><div><h3>Длина сообщений</h3><p>Количество слов в сообщении</p></div></header>
+              <div id="chart-length"></div>
+            </article>
+          </div>
+          <div class="grid-3">
+            <article class="card">
+              <header class="card-head"><div><h3>Медиа</h3></div></header>
+              <dl class="ledger ledger-compact" id="media-ledger"></dl>
+            </article>
+            <article class="card" id="card-domains">
+              <header class="card-head"><div><h3>Популярные сайты</h3><p>Домены из отправленных ссылок</p></div></header>
+              <div id="chart-domains"></div>
+            </article>
+            <article class="card" id="card-tags">
+              <header class="card-head"><div><h3>Хэштеги и упоминания</h3></div></header>
+              <div id="chart-tags"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- Words -->
+        <section class="block" id="sec-words">
+          <h2 class="block-title">Слова</h2>
+          <article class="card">
+            <header class="card-head"><div><h3>Облако слов</h3><p id="words-sub">Без служебных слов. Нажмите на слово, чтобы увидеть его историю</p></div></header>
+            <div id="chart-cloud"></div>
+          </article>
+          <div class="grid-2 grid-words">
+            <article class="card">
+              <header class="card-head"><div><h3>Топ слов</h3></div></header>
+              <div id="chart-words"></div>
+            </article>
+            <article class="card">
+              <header class="card-head"><div><h3>История слова</h3><p>Используйте <code>*</code> в конце для поиска по началу слова: <code>пив*</code></p></div></header>
+              <form id="word-form" class="word-form" autocomplete="off">
+                <input id="word-input" type="search" placeholder="Например: привет или кот*" aria-label="Слово для поиска">
+                <button class="btn btn-primary" type="submit" id="word-submit">Найти</button>
+              </form>
+              <div id="word-result" class="word-result">
+                <p class="empty-note" id="word-summary">Введите слово или фразу — покажем, как часто и кто её использовал.</p>
+                <div id="word-chart" class="chart" hidden></div>
+                <div id="word-extra" class="word-extra"></div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- Emoji & reactions -->
+        <section class="block" id="sec-emoji">
+          <h2 class="block-title">Эмодзи и реакции</h2>
+          <div class="grid-3">
+            <article class="card">
+              <header class="card-head"><div><h3>Эмодзи в тексте</h3></div></header>
+              <div id="chart-emojis"></div>
+            </article>
+            <article class="card">
+              <header class="card-head"><div><h3>Стикеры</h3><p>По эмодзи стикера</p></div></header>
+              <div id="chart-stickers"></div>
+            </article>
+            <article class="card">
+              <header class="card-head"><div><h3>Реакции</h3></div></header>
+              <div id="chart-reactions"></div>
+            </article>
+          </div>
+          <article class="card">
+            <header class="card-head"><div><h3>Самые популярные сообщения</h3><p>По количеству реакций</p></div></header>
+            <div class="msg-list" id="top-reacted"></div>
+          </article>
+        </section>
+
+        <!-- Interactions -->
+        <section class="block" id="sec-interactions">
+          <h2 class="block-title">Взаимодействия</h2>
+          <div class="grid-2 grid-wide-left">
+            <article class="card">
+              <header class="card-head"><div><h3>Кто кому отвечает</h3><p>Ответы (reply) между самыми активными участниками</p></div></header>
+              <div id="chart-matrix"></div>
+            </article>
+            <article class="card">
+              <header class="card-head"><div><h3>Кому чаще отвечают</h3><p>Сколько ответов получили сообщения участника</p></div></header>
+              <div id="chart-replied"></div>
+            </article>
+          </div>
+          <article class="card" id="card-services">
+            <header class="card-head"><div><h3>Звонки и события</h3><p>Служебные сообщения чата</p></div></header>
+            <div class="grid-2 inner-grid">
+              <dl class="ledger ledger-compact" id="services-ledger"></dl>
+              <div id="chart-actions"></div>
+            </div>
+          </article>
+        </section>
+
+        <!-- Records -->
+        <section class="block" id="sec-records">
+          <h2 class="block-title">Рекорды</h2>
+          <div class="facts" id="facts"></div>
+          <div class="grid-2">
+            <article class="card">
+              <header class="card-head"><div><h3>Самые активные дни</h3></div></header>
+              <div id="chart-busiest"></div>
+            </article>
+            <article class="card">
+              <header class="card-head"><div><h3>Самые длинные сообщения</h3></div></header>
+              <div class="msg-list" id="longest"></div>
+            </article>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Telegram Stats — открытый проект. Данные обрабатываются только в вашем браузере.</p>
+  </footer>
+
+  <div id="loader" class="loader" hidden>
+    <div class="loader-card">
+      <div class="spinner" aria-hidden="true"></div>
+      <b id="loader-stage">Загрузка…</b>
+      <div class="progress"><span id="loader-bar"></span></div>
+      <p>Большие чаты могут обрабатываться до минуты</p>
+    </div>
+  </div>
+
+  <div id="chat-picker" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="picker-title">
+    <div class="modal-card">
+      <header class="modal-head">
+        <div><h2 id="picker-title">Выберите чат</h2><p>Это полный экспорт аккаунта — в нём несколько чатов</p></div>
+        <button class="icon-btn" id="picker-close" type="button" aria-label="Закрыть">✕</button>
+      </header>
+      <input id="picker-search" class="picker-search" type="search" placeholder="Поиск по названию">
+      <ul class="picker-list" id="picker-list"></ul>
+    </div>
+  </div>
+
+  <div id="tooltip" class="tooltip" role="tooltip"></div>
+</body>
+</html>
